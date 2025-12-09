@@ -3,6 +3,7 @@ import winsound  # 🔊 For sound effects
 from tkinter import messagebox
 import random
 import pygame
+from PIL import Image, ImageTk
 
 pygame.mixer.init()
 
@@ -204,37 +205,52 @@ class WelcomeScreen:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("LOGIC CLASH")
-        self.root.config(padx=20, pady=20, bg="#fba002")
+        # TANGGALIN YUNG PADDING!
+        # self.root.config(padx=20, pady=20, bg="#fba002")
 
         center_window(self.root, 500, 400)
-
+        
+        # CREATE CANVAS for background - FULL SIZE
+        canvas = tk.Canvas(self.root, width=500, height=400, highlightthickness=0)
+        canvas.place(x=0, y=0)
+        
+        # Load music
         try:
-            pygame.mixer.music.load("Summertimesaga.mp3")  # o .wav kung wav file mo
-            pygame.mixer.music.set_volume(0.3)  # 0.0 to 1.0 (30% volume)
-            pygame.mixer.music.play(-1)  # -1 = loop forever
+            pygame.mixer.music.load("Summertimesaga.mp3")
+            pygame.mixer.music.set_volume(0.1)
+            pygame.mixer.music.play(-1)
         except:
             print("Music file not found!")
 
+        # Load background image - FULL SIZE
+        try:
+            bg_image = Image.open("bg2.jpg")
+            bg_image = bg_image.resize((500, 400))  # FULL window size
+            self.bg_photo = ImageTk.PhotoImage(bg_image)
+            canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")  # Top-left anchor
+        except Exception as e:
+            canvas.config(bg="#fba002")
+            print(f"Image not found: {e}")
 
-        tk.Label(
-            self.root,
+        # Text on canvas - CENTERED
+        canvas.create_text(
+            250, 160,  # Center position (500/2, 400/2.5)
             text="WELCOME TO LOGIC CLASH QUIZ",
-            bg="#fba002",
-            fg="black",
+            fill="white",
             font=("Algerian", 18, "bold")
-        ).pack(expand=True)
+        )
 
+        # Button - CENTERED
         self.sign_in_btn = tk.Button(
             self.root,
             text="Sign In",
-            font=("Arial", 14),
+            font=("Arial", 14,"bold"),
             width=20,
             bg="#313b2f",
             fg="white",
             command=self.go_to_login
         )
-        
-        self.sign_in_btn.pack(pady=20)
+        self.sign_in_btn.place(relx=0.5, rely=0.89, anchor="center")
 
         self.root.mainloop()
 
@@ -246,25 +262,42 @@ class Name:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("LOGIC CLASH - Sign In")
-        self.root.config(bg="#fba002")
-        self.root.config(padx=20, pady=20)
         center_window(self.root, 500, 400)
 
-        tk.Label(self.root, text="Sign In ", bg="#fba002", fg="black", font=("Arial", 16, "bold")).pack(pady=10)
+        # CREATE CANVAS for background
+        canvas = tk.Canvas(self.root, width=500, height=400, highlightthickness=0)
+        canvas.place(x=0, y=0)
+        
+        # Load background image
+        try:
+            bg_image = Image.open("bg2.jpg")
+            bg_image = bg_image.resize((500, 400))
+            self.bg_photo = ImageTk.PhotoImage(bg_image)
+            canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
+        except Exception as e:
+            canvas.config(bg="#fba002")
+            print(f"Image not found: {e}")
 
-        tk.Label(self.root, text="Enter Your Name:", bg="#fba002", fg="black", font=("Arial", 14)).pack(pady=10)
+        # Sign In Label - USING CANVAS TEXT
+        canvas.create_text(250, 40, text="🧩🤯LOGIC CLASH⚔️🧠", fill="white", font=("algerian", 16,"bold"))
+
+        # Name Label - USING CANVAS TEXT
+        canvas.create_text(250, 100, text="Enter Your Name:", fill="white", font=("Arial", 14,))
         self.name_entry = tk.Entry(self.root, font=("Arial", 14), width=30)
-        self.name_entry.pack()
+        self.name_entry.place(relx=0.5, rely=0.32, anchor="center")
 
-        tk.Label(self.root, text="Course/Section:", bg="#fba002", fg="black", font=("Arial", 14)).pack(pady=10)
+        # Course Label - USING CANVAS TEXT
+        canvas.create_text(250, 180, text="Course/Section:", fill="white", font=("Arial", 14))
         self.course_entry = tk.Entry(self.root, font=("Arial", 14), width=30)
-        self.course_entry.pack()
+        self.course_entry.place(relx=0.5, rely=0.52, anchor="center")
 
-        tk.Label(self.root, text="Year Level:", bg="#fba002", fg="black", font=("Arial", 14)).pack(pady=10)
+        # Year Level Label - USING CANVAS TEXT
+        canvas.create_text(250, 260, text="Year Level:", fill="white", font=("Arial", 14))
         self.year_entry = tk.Entry(self.root, font=("Arial", 14), width=30)
-        self.year_entry.pack()
+        self.year_entry.place(relx=0.5, rely=0.72, anchor="center")
 
-        tk.Button(self.root, text="Start Quiz", font=("Arial", 14), width=20, bg="#313b2f", fg="white", command=self.start_quiz).pack(pady=20)
+        # Start Button
+        tk.Button(self.root, text="Start Quiz", font=("Arial", 14,"bold"), width=20, bg="#313b2f", fg="white", command=self.start_quiz).place(relx=0.5, rely=0.87, anchor="center")
 
         self.root.mainloop()
 
@@ -278,12 +311,10 @@ class Name:
             messagebox.showwarning("Error", "Please fill in all fields before starting.")
             return
     
-        # Check if name contains only letters and spaces
-        if not all(c.isalpha() or c.isspace() or c == '.'for c in name): # Ang isalpha is letter and isspace is space
+        if not all(c.isalpha() or c.isspace() or c == '.'for c in name):
             messagebox.showwarning("Invalid Name", "Name should only contain letters and spaces and period, no numbers allowed!")
             return
         
-        # Shuffle and select 15 questions each
         random.shuffle(tf_questions)
         random.shuffle(mc_questions)
         selected_tf = tf_questions[:15]
@@ -296,17 +327,30 @@ class LetsBegin:
     def __init__(self, name, course, year, selected_tf, selected_mc):
         self.root = tk.Tk()
         self.root.title("Let's Begin")
-        self.root.config(bg="#fba002", padx=20, pady=20)
+        # REMOVE: self.root.config(bg="#fba002", padx=20, pady=20)
         center_window(self.root, 500, 400)
 
-        tk.Label(
-            self.root, 
-            text="True/False & Multiple choice", 
-            bg="#fba002", 
-            fg="black",
-            font=("algerian", 20, "bold")
-        ).pack(expand=True)
+        # CREATE CANVAS for background
+        canvas = tk.Canvas(self.root, width=500, height=400, highlightthickness=0)
+        canvas.place(x=0, y=0)
         
+        # Load background image
+        try:
+            bg_image = Image.open("bg2.jpg")
+            bg_image = bg_image.resize((500, 400))
+            self.bg_photo = ImageTk.PhotoImage(bg_image)
+            canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
+        except Exception as e:
+            canvas.config(bg="#fba002")
+            print(f"Image not found: {e}")
+
+        # Text on canvas - CENTERED
+        canvas.create_text(
+            250, 160,  # Center position (500/2, 400/2.5)
+            text="WELCOME TO LOGIC CLASH QUIZ",
+            fill="white",
+            font=("Algerian", 18, "bold"))
+        # Begin Button
         tk.Button(
             self.root, 
             text="Begin", 
@@ -315,7 +359,7 @@ class LetsBegin:
             bg="#313b2f", 
             fg="white",
             command=lambda: [self.root.destroy(), TrueFalseQuiz(selected_tf, name, course, year, selected_mc)]
-        ).pack(pady=20)
+        ).place(relx=0.5, rely=0.89, anchor="center")
 
         self.root.mainloop()
 
@@ -328,8 +372,20 @@ class TrueFalseQuiz:
 
         self.window = tk.Tk()
         self.window.title("LOGIC CLASH - True/False")
-        self.window.config(padx=20, pady=20, bg="#fba002")
         center_window(self.window, 500, 400)
+
+        # CREATE CANVAS for background - FULL WINDOW
+        bg_canvas = tk.Canvas(self.window, width=500, height=400, highlightthickness=0)
+        bg_canvas.place(x=0, y=0)
+        
+        try:
+            bg_image = Image.open("bg2.jpg")
+            bg_image = bg_image.resize((500, 400))
+            self.bg_photo = ImageTk.PhotoImage(bg_image)
+            bg_canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
+        except Exception as e:
+            bg_canvas.config(bg="#fba002")
+            print(f"Image not found: {e}")
 
         self.questions = questions
         self.index = 0
@@ -338,37 +394,40 @@ class TrueFalseQuiz:
         self.skipped_indexes = []
         self.timer_job = None
 
-        # Main frame
-        main_frame = tk.Frame(self.window, bg="#fba002")
-        main_frame.place(relx=0.5, rely=0.5, anchor="center")
-        #=================================Heading For logic class=========================================Algerian========
-        self.heading_label = tk.Label(main_frame, text="LOGIC CLASH", bg="#fba002", fg="black", font=("Fixedsys", 20, "bold"))
-        self.heading_label.grid(row=0, column=0, columnspan=2, pady=(0, 5))
-        #======================================================================f0f0f0=======
+        # ==================== ALTERNATIVE: Don't use Frame, place directly on window ====================
+        
+        # Heading - Place directly on window
+        self.heading_label = tk.Label(self.window, text="🧩🤯LOGIC CLASH⚔️🧠", fg="black", font=("algerian", 20, "bold"))
+        self.heading_label.place(relx=0.5, rely=0.08, anchor="center")
 
-        self.timer_label = tk.Label(main_frame, text="Time left: 15", bg="#fba002", font=("Arial", 12, "bold"))
-        self.timer_label.grid(row=1, column=0, sticky="w")
+        # Timer and Score
+        self.timer_label = tk.Label(self.window, text="Time left: 15", bg="#f816e5", fg="white", font=("Arial", 12, "bold"))
+        self.timer_label.place(relx=0.15, rely=0.17, anchor="center")
 
-        self.score_label = tk.Label(main_frame, text="Score: 0", bg="#fba002", font=("Arial", 12, "bold"))
-        self.score_label.grid(row=1, column=1, sticky="e") 
+        self.score_label = tk.Label(self.window, text="Score: 0", bg="#f816e5", fg="white", font=("Arial", 12, "bold"))
+        self.score_label.place(relx=0.85, rely=0.17, anchor="center")
 
-        self.canvas = tk.Canvas(main_frame, width=400, height=180, bg="white")
+        # Question Canvas
+        self.canvas = tk.Canvas(self.window, width=400, height=180, bg="white")
         self.text = self.canvas.create_text(200, 90, width=380, text="", font=("Arial", 16, "italic"))
-        self.canvas.grid(row=2, columnspan=2, pady=20)
+        self.canvas.place(relx=0.5, rely=0.45, anchor="center")
 
-        self.true_btn = tk.Button(main_frame, text="True", width=12, command=lambda: self.check("True"))
-        self.true_btn.grid(row=3, column=0, pady=5)
+        # True Button
+        self.true_btn = tk.Button(self.window, text="True", width=12, bg="#4CAF50", fg="white", font=("Arial", 12, "bold"), command=lambda: self.check("True"))
+        self.true_btn.place(relx=0.3, rely=0.75, anchor="center")
 
-        self.false_btn = tk.Button(main_frame, text="False", width=12, command=lambda: self.check("False"))
-        self.false_btn.grid(row=3, column=1, pady=5)
+        # False Button
+        self.false_btn = tk.Button(self.window, text="False", width=12, bg="#f44336", fg="white", font=("Arial", 12, "bold"), command=lambda: self.check("False"))
+        self.false_btn.place(relx=0.7, rely=0.75, anchor="center")
 
-        self.skip_btn = tk.Button(main_frame, text="⏭️ Skip", width=12, command=self.skip)
-        self.skip_btn.grid(row=4, columnspan=2, pady=5)
+        # Skip Button
+        self.skip_btn = tk.Button(self.window, text="⏭️ Skip", width=12, bg="#313b2f", fg="white", font=("Arial", 12, "bold"), command=self.skip)
+        self.skip_btn.place(relx=0.5, rely=0.88, anchor="center")
 
         self.display()
         self.window.mainloop()
 
-    #Antonette Timer
+    # Rest of your methods stay the same...
     def start_timer(self, time_left=15):
         if hasattr(self, "timer_job") and self.timer_job is not None:
             self.window.after_cancel(self.timer_job)
@@ -417,7 +476,7 @@ class TrueFalseQuiz:
             self.score += 1
             self.score_label.config(text=f"Score: {self.score}")
             self.canvas.config(bg="lightgreen")
-            winsound.Beep(1000, 400) # sound adjust 
+            winsound.Beep(1000, 400)
         else:
             self.canvas.config(bg="salmon")
             winsound.Beep(500, 400)
@@ -438,7 +497,6 @@ class TrueFalseQuiz:
         self.display()
 
     def time_up_wrong(self):
-        # Mark as wrong when time runs out
         self.canvas.config(bg="salmon")
         winsound.Beep(500, 400)
         self.answered[self.index] = True
@@ -447,7 +505,6 @@ class TrueFalseQuiz:
         self.window.after(800, self.next_question)
 
     def end_quiz(self):
-        # Stop the timer
         if hasattr(self, "timer_job") and self.timer_job is not None:
             self.window.after_cancel(self.timer_job)
         
@@ -457,7 +514,6 @@ class TrueFalseQuiz:
     def launch_next(self, tf_score):
         self.window.destroy()
         MultipleChoiceQuiz(self.selected_mc, tf_score, self.name, self.course, self.year)
-
 # Multiple choice
 class MultipleChoiceQuiz:
     def __init__(self, questions, tf_score, name, course, year):
@@ -467,8 +523,20 @@ class MultipleChoiceQuiz:
         self.tf_score = tf_score
         self.window = tk.Tk()
         self.window.title("LOGIC CLASH - Multiple Choice")
-        self.window.config(padx=20, pady=20, bg="#fba002")
         center_window(self.window, 500, 500)
+
+        # CREATE CANVAS for background
+        bg_canvas = tk.Canvas(self.window, width=500, height=500, highlightthickness=0)
+        bg_canvas.place(x=0, y=0)
+        
+        try:
+            bg_image = Image.open("bg2.jpg")
+            bg_image = bg_image.resize((500, 500))
+            self.bg_photo = ImageTk.PhotoImage(bg_image)
+            bg_canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
+        except Exception as e:
+            bg_canvas.config(bg="#f816e5")
+            print(f"Image not found: {e}")
 
         self.questions = questions
         self.index = 0
@@ -477,42 +545,63 @@ class MultipleChoiceQuiz:
         self.skipped_indexes = []
         self.timer_job = None
 
+        # ==================== Place widgets directly on window ====================
         
+        # Heading
+        self.heading_label = tk.Label(self.window, text="🧩🤯LOGIC CLASH⚔️🧠",  fg="black", font=("Algerian", 20, "bold"))
+        self.heading_label.place(relx=0.5, rely=0.06, anchor="center")
 
-        # Create a main frame to center content
-        main_frame = tk.Frame(self.window, bg="#fba002")
-        main_frame.place(relx=0.5, rely=0.5, anchor="center")
-#===================================Heading for Logic clash================================================
-        self.heading_label = tk.Label(main_frame, text="LOGIC CLASH", bg="#fba002", fg="black", font=("Fixedsys", 20, "bold"))
-        self.heading_label.grid(row=0, column=0, columnspan=2, pady=(0, 5))
-#==========================================================================================================
-        self.timer_label = tk.Label(main_frame, text="Time left: 15", bg="#fba002", font=("Arial", 12,"bold"))
-        self.timer_label.grid(row=1, column=0, sticky="w", padx=5)
+        # Timer
+        self.timer_label = tk.Label(self.window, text="Time left: 15", bg="#f816e5", fg="white", font=("Arial", 12, "bold"))
+        self.timer_label.place(relx=0.15, rely=0.14, anchor="center")
 
-        self.score_label = tk.Label(main_frame, text="Score: 0", bg="#fba002", font=("Arial", 12, "bold"))
-        self.score_label.grid(row=1, column=1, sticky="e", padx=5)
+        # Score
+        self.score_label = tk.Label(self.window, text="Score: 0", bg="#f816e5", fg="white", font=("Arial", 12, "bold"))
+        self.score_label.place(relx=0.85, rely=0.14, anchor="center")
 
-        # Increased canvas height for better results display
-        self.canvas = tk.Canvas(main_frame, width=400, height=180, bg="white")
-        self.text = self.canvas.create_text(200, 100, width=380, text="", font=("Arial", 16, "italic"), justify="center")
-        self.canvas.grid(row=2, column=0, columnspan=2, pady=20)
+        # Question Canvas
+        self.canvas = tk.Canvas(self.window, width=400, height=180, bg="white")
+        self.text = self.canvas.create_text(200, 90, width=380, text="", font=("Arial", 16, "italic"), justify="center")
+        self.canvas.place(relx=0.5, rely=0.40, anchor="center")
 
+        # Create 4 option buttons
         self.buttons = []
+        button_positions = [
+            (0.3, 0.65),  # Button 0 - top left
+            (0.7, 0.65),  # Button 1 - top right
+            (0.3, 0.75),  # Button 2 - bottom left
+            (0.7, 0.75)   # Button 3 - bottom right
+        ]
+        
         for i in range(4):
-            btn = tk.Button(main_frame, text="", width=20, command=lambda i=i: self.check(i))
-            row = 3 + (i // 2)
-            col = i % 2
-            btn.grid(row=row, column=col, padx=5, pady=5)
+            btn = tk.Button(
+                self.window, 
+                text="", 
+                width=20, 
+                bg="#2196F3", 
+                fg="white", 
+                font=("Arial", 11, "bold"), 
+                command=lambda i=i: self.check(i)
+            )
+            btn.place(relx=button_positions[i][0], rely=button_positions[i][1], anchor="center")
             self.buttons.append(btn)
 
         # Skip button
-        self.skip_btn = tk.Button(main_frame, text="⏭️ Skip", width=42, command=self.skip)
-        self.skip_btn.grid(row=5, column=0, columnspan=2, pady=10)
+        self.skip_btn = tk.Button(
+            self.window, 
+            text="⏭️ Skip", 
+            width=42, 
+            bg="#313b2f", 
+            fg="white", 
+            font=("Arial", 12, "bold"), 
+            command=self.skip
+        )
+        self.skip_btn.place(relx=0.5, rely=0.88, anchor="center")
 
         self.display()
         self.window.mainloop()
 
-    # Timer
+    # Timer methods
     def start_timer(self, duration=15):
         if hasattr(self, "timer_job") and self.timer_job is not None:
             self.window.after_cancel(self.timer_job)
@@ -577,7 +666,6 @@ class MultipleChoiceQuiz:
         self.display()
 
     def time_up_wrong(self):
-        # Mark as wrong when time runs out
         self.canvas.config(bg="salmon")
         winsound.Beep(500, 400)
         self.answered[self.index] = True
@@ -587,14 +675,12 @@ class MultipleChoiceQuiz:
         self.window.after(800, self.next_question)
 
     def end_quiz(self):
-        # Stop the timer
         if hasattr(self, "timer_job") and self.timer_job is not None:
             self.window.after_cancel(self.timer_job)
         
         self.window.destroy()
         ResultsScreen(self.name, self.course, self.year, self.tf_score, self.score)
 
-# Results Screen - Separate Window for Final Scores
 class ResultsScreen:
     def __init__(self, name, course, year, tf_score, mc_score):
         self.name = name
@@ -603,8 +689,20 @@ class ResultsScreen:
         
         self.window = tk.Tk()
         self.window.title("LOGIC CLASH - Results")
-        self.window.config(padx=20, pady=20, bg="#fba002")
         center_window(self.window, 500, 600)
+        
+        # CREATE CANVAS for background
+        bg_canvas = tk.Canvas(self.window, width=500, height=600, highlightthickness=0)
+        bg_canvas.place(x=0, y=0)
+        
+        try:
+            bg_image = Image.open("bg2.jpg")
+            bg_image = bg_image.resize((500, 600))
+            self.bg_photo = ImageTk.PhotoImage(bg_image)
+            bg_canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
+        except Exception as e:
+            bg_canvas.config(bg="#fba002")
+            print(f"Image not found: {e}")
         
         # Calculate scores (each correct answer is worth 2 points)
         tf_final_score = tf_score * 2
@@ -613,18 +711,17 @@ class ResultsScreen:
         percentage = (total_score / 60) * 100
         status = "PASSED" if percentage >= 75 else "FAILED"
         
-        # Heading
+        # Heading - Place directly on window
         tk.Label(
             self.window,
-            text="LOGIC CLASH",
-            bg="#fba002",
+            text="🧩🤯LOGIC CLASH⚔️🧠",
             fg="black",
-            font=("Fixedsys", 20, "bold")
-        ).pack(pady=10)
+            font=("Algerian", 20, "bold")
+        ).place(relx=0.5, rely=0.05, anchor="center")
         
         # Results Canvas
         canvas = tk.Canvas(self.window, width=450, height=400, bg="white")
-        canvas.pack(pady=20)
+        canvas.place(relx=0.5, rely=0.45, anchor="center")
         
         # Display results
         canvas.create_text(225, 30, text="QUIZ COMPLETE", 
@@ -673,33 +770,27 @@ class ResultsScreen:
         canvas.create_text(225, y_pos, text=status, 
                           font=("Arial", 16, "bold"), fill=status_color)
         
-        # Retry Button
-
-# Buttons Frame
-        button_frame = tk.Frame(self.window, bg="#fba002")
-        button_frame.place(relx=0.5, rely=0.92, anchor="center")
-        
-        # Retry Button
+        # Retry Button - Place directly on window
         tk.Button(
-            button_frame,
+            self.window,
             text="🔄 Retry Quiz",
             font=("Arial", 12, "bold"),
             width=18,
             bg="#313b2f",
             fg="white",
             command=self.retry_quiz
-        ).grid(row=0, column=0, padx=10)
+        ).place(relx=0.3, rely=0.92, anchor="center")
         
-        # Exit/New Player Button
+        # Exit Button - Place directly on window
         tk.Button(
-            button_frame,
+            self.window,
             text="🚪 Exit",
             font=("Arial", 12, "bold"),
             width=18,
             bg="#c0392b",
             fg="white",
             command=self.new_player
-        ).grid(row=0, column=1, padx=10)
+        ).place(relx=0.7, rely=0.92, anchor="center")
         
         winsound.Beep(1000, 500)
         self.window.mainloop()
