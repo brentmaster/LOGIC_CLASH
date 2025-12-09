@@ -16,7 +16,7 @@ LOGIC_CLASH is a fun and interactive quiz/game designed to test players' logical
 
 ## Contributors / Team Members
 
-## Brent Howard - UI Designer, Leader, Exit & Retry functionality 
+## Brent Howard - UI Designer, Leader,Skip & Exit & Retry functionality 
 
 ## Jimmella Villasis - Result System 
 
